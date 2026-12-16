@@ -1,0 +1,39 @@
+# Database migrations
+
+The current migration history contains one base revision:
+
+-   `897ef5054d4c_create_core_operational_tables.py`
+-   Revision: `897ef5054d4c`
+-   Parent revision: `None`
+-   Managed schema: `dawr` by default (configurable through `DB_SCHEMA`)
+
+The revision creates the five operational tables represented by the
+current SQLAlchemy models: `routing_nodes`, `depots`, `containers`,
+`vehicles`, and `sensor_readings`. `routing_nodes.location` uses PostGIS
+`POINT` geometry with SRID 4326. The migration environment verifies the
+database, dedicated schema, PostGIS extension, and a separate migration
+role before online execution.
+
+## Required configuration
+
+-   `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_SCHEMA`
+-   `DB_APP_USER` and `DB_APP_PASSWORD`
+-   `DB_MIGRATOR_USER` and `DB_MIGRATOR_PASSWORD`
+
+The migration role must differ from the application role. Do not use the
+application account for Alembic migrations. The schema must be
+dedicated; do not target `public`, `pg_catalog`, or
+`information_schema`.
+
+## Controlled execution
+
+After provisioning a disposable or explicitly approved
+PostgreSQL/PostGIS database and reviewing the target, run:
+
+``` powershell
+alembic upgrade head
+```
+
+This cleanup did not connect to a database, run Alembic, or alter a
+schema. No production or shared database operation is authorized by
+these instructions.

@@ -1,0 +1,159 @@
+{
+  "metadata": {
+    "scenario_id": "synthetic_vehicle_failure_osrm_v1",
+    "schema_version": 1,
+    "description": "Synthetic 18-job / 3-vehicle recovery scenario using published Irbid intersection coordinates as road-access anchors.",
+    "collection_mode": "simulation",
+    "data_provenance": "synthetic",
+    "coordinate_provenance": "published_intersection_references_used_as_synthetic_access_anchors",
+    "operational_use_authorized": false,
+    "live_container_locations": false,
+    "live_depot_locations": false,
+    "job_count": 18,
+    "vehicle_count": 3,
+    "collection_anchor_count": 10,
+    "depot_anchor_count": 3,
+    "pickup_liters_per_job": "180",
+    "vehicle_capacity_liters": "600",
+    "max_reloads": 2,
+    "shift_limit_minutes": 240,
+    "failed_vehicle_code": "V002",
+    "notes": [
+      "All jobs, vehicles, depots, and operational events are synthetic.",
+      "Published intersection coordinates are used only as road-network access anchors.",
+      "Two synthetic jobs may share one access-anchor coordinate but retain distinct job IDs and routing node IDs.",
+      "This fixture does not represent surveyed container positions, municipal depots, HGV restrictions, or a municipal pilot."
+    ]
+  },
+  "anchors": [
+    {
+      "anchor_id": "D001",
+      "name": "Al Huson-Wasfi St",
+      "role": "depot",
+      "latitude": 32.520906,
+      "longitude": 35.870759,
+      "source_reference": "Irbid signalized-intersection coordinate reference, 2019"
+    },
+    {
+      "anchor_id": "D002",
+      "name": "Barada",
+      "role": "depot",
+      "latitude": 32.543491,
+      "longitude": 35.880731,
+      "source_reference": "Investigation of saturation flow rate using video camera at signalized intersections in Jordan, 2021"
+    },
+    {
+      "anchor_id": "D003",
+      "name": "Northern Bus Station",
+      "role": "depot",
+      "latitude": 32.568119,
+      "longitude": 35.856465,
+      "source_reference": "Irbid signalized-intersection coordinate reference, 2019"
+    },
+    {
+      "anchor_id": "P01",
+      "name": "Amman Complex",
+      "role": "collection",
+      "latitude": 32.532103,
+      "longitude": 35.866170,
+      "source_reference": "Investigation of saturation flow rate using video camera at signalized intersections in Jordan, 2021"
+    },
+    {
+      "anchor_id": "P02",
+      "name": "McDonalds intersection",
+      "role": "collection",
+      "latitude": 32.542542,
+      "longitude": 35.858866,
+      "source_reference": "Investigation of saturation flow rate using video camera at signalized intersections in Jordan, 2021"
+    },
+    {
+      "anchor_id": "P03",
+      "name": "Al-Naseem",
+      "role": "collection",
+      "latitude": 32.531606,
+      "longitude": 35.852460,
+      "source_reference": "Investigation of saturation flow rate using video camera at signalized intersections in Jordan, 2021"
+    },
+    {
+      "anchor_id": "P04",
+      "name": "Sharq Halls",
+      "role": "collection",
+      "latitude": 32.550026,
+      "longitude": 35.862292,
+      "source_reference": "Investigation of saturation flow rate using video camera at signalized intersections in Jordan, 2021"
+    },
+    {
+      "anchor_id": "P05",
+      "name": "Petra St and Sarih St",
+      "role": "collection",
+      "latitude": 32.523881,
+      "longitude": 35.901079,
+      "source_reference": "Investigation of saturation flow rate using video camera at signalized intersections in Jordan, 2021"
+    },
+    {
+      "anchor_id": "P06",
+      "name": "Amman Transit Bus Station intersection",
+      "role": "collection",
+      "latitude": 32.528499,
+      "longitude": 35.867910,
+      "source_reference": "Irbid signalized-intersection coordinate reference, 2019"
+    },
+    {
+      "anchor_id": "P07",
+      "name": "Al-Difaa intersection",
+      "role": "collection",
+      "latitude": 32.534820,
+      "longitude": 35.860059,
+      "source_reference": "Irbid signalized-intersection coordinate reference, 2019"
+    },
+    {
+      "anchor_id": "P08",
+      "name": "Irbid intersection 1",
+      "role": "collection",
+      "latitude": 32.554758,
+      "longitude": 35.850063,
+      "source_reference": "Irbid pedestrian-intersection coordinate reference, 2024"
+    },
+    {
+      "anchor_id": "P09",
+      "name": "Irbid intersection 2",
+      "role": "collection",
+      "latitude": 32.551354,
+      "longitude": 35.837635,
+      "source_reference": "Irbid pedestrian-intersection coordinate reference, 2024"
+    },
+    {
+      "anchor_id": "P10",
+      "name": "Irbid intersection 5",
+      "role": "collection",
+      "latitude": 32.556741,
+      "longitude": 35.849544,
+      "source_reference": "Irbid pedestrian-intersection coordinate reference, 2024"
+    }
+  ],
+  "jobs": [
+    {"container_id": "SIM-C001", "code": "C001", "node_id": "N-C001", "anchor_id": "P01", "pickup_liters": "180"},
+    {"container_id": "SIM-C002", "code": "C002", "node_id": "N-C002", "anchor_id": "P01", "pickup_liters": "180"},
+    {"container_id": "SIM-C003", "code": "C003", "node_id": "N-C003", "anchor_id": "P02", "pickup_liters": "180"},
+    {"container_id": "SIM-C004", "code": "C004", "node_id": "N-C004", "anchor_id": "P02", "pickup_liters": "180"},
+    {"container_id": "SIM-C005", "code": "C005", "node_id": "N-C005", "anchor_id": "P03", "pickup_liters": "180"},
+    {"container_id": "SIM-C006", "code": "C006", "node_id": "N-C006", "anchor_id": "P03", "pickup_liters": "180"},
+    {"container_id": "SIM-C007", "code": "C007", "node_id": "N-C007", "anchor_id": "P04", "pickup_liters": "180"},
+    {"container_id": "SIM-C008", "code": "C008", "node_id": "N-C008", "anchor_id": "P04", "pickup_liters": "180"},
+    {"container_id": "SIM-C009", "code": "C009", "node_id": "N-C009", "anchor_id": "P05", "pickup_liters": "180"},
+    {"container_id": "SIM-C010", "code": "C010", "node_id": "N-C010", "anchor_id": "P05", "pickup_liters": "180"},
+    {"container_id": "SIM-C011", "code": "C011", "node_id": "N-C011", "anchor_id": "P06", "pickup_liters": "180"},
+    {"container_id": "SIM-C012", "code": "C012", "node_id": "N-C012", "anchor_id": "P06", "pickup_liters": "180"},
+    {"container_id": "SIM-C013", "code": "C013", "node_id": "N-C013", "anchor_id": "P07", "pickup_liters": "180"},
+    {"container_id": "SIM-C014", "code": "C014", "node_id": "N-C014", "anchor_id": "P07", "pickup_liters": "180"},
+    {"container_id": "SIM-C015", "code": "C015", "node_id": "N-C015", "anchor_id": "P08", "pickup_liters": "180"},
+    {"container_id": "SIM-C016", "code": "C016", "node_id": "N-C016", "anchor_id": "P08", "pickup_liters": "180"},
+    {"container_id": "SIM-C017", "code": "C017", "node_id": "N-C017", "anchor_id": "P09", "pickup_liters": "180"},
+    {"container_id": "SIM-C018", "code": "C018", "node_id": "N-C018", "anchor_id": "P10", "pickup_liters": "180"}
+  ],
+  "vehicles": [
+    {"code": "V001", "capacity_liters": "600", "max_reloads": 2, "shift_limit_minutes": 240, "start_depot_id": "D001", "reload_depot_id": "D001", "end_depot_id": "D001"},
+    {"code": "V002", "capacity_liters": "600", "max_reloads": 2, "shift_limit_minutes": 240, "start_depot_id": "D002", "reload_depot_id": "D002", "end_depot_id": "D002"},
+    {"code": "V003", "capacity_liters": "600", "max_reloads": 2, "shift_limit_minutes": 240, "start_depot_id": "D003", "reload_depot_id": "D003", "end_depot_id": "D003"}
+  ]
+}

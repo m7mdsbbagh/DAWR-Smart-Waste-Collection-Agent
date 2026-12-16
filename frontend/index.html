@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FAFAF8">
+  <meta name="description" content="DAWR plans synthetic waste-collection responses, independently validates proposals and records human supervisor review.">
+  <meta name="dawr-map-tile-url" content="https://tile.openstreetmap.org/{z}/{x}/{y}.png">
+  <title>DAWR · Overview</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="static/agent-activity.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+  <script src="static/agent-activity.js" defer></script>
+</head>
+<body>
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Hide navigation" aria-controls="sidebar" aria-expanded="true" title="Toggle navigation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </button>
+      <a class="brand" href="#planning" aria-label="DAWR — Phase 2 planning workspace">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m7.5 12.2 3 3.1 6.2-7"></path></svg>
+        <span class="brand-name">DAWR</span>
+        <span class="brand-divider"></span>
+        <span class="brand-context">OPERATIONS WORKSPACE</span>
+      </a>
+    </header>
+
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <nav class="sidebar-content" aria-label="Main sections">
+        <div class="nav-section">
+          <div class="nav-label">PHASE 2 WORKFLOW</div>
+          <div class="nav-list">
+            <button class="nav-item active" type="button" data-page="planning" data-nav-label="Planning" aria-current="page" aria-label="Open Planning workspace">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><path d="M7 1v6M17 1v6M3 9h18M7 13h3M7 16h6"></path></svg><span>Planning</span>
+            </button>
+            <button class="nav-item" type="button" data-page="approvals" data-nav-label="Supervisor review" aria-label="Open supervisor review">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="2.5" width="18" height="19" rx="3"></rect><path d="m7 12 3.2 3.2L17.5 8"></path></svg><span>Supervisor review</span>
+            </button>
+          </div>
+        </div>
+        <div class="sidebar-rule"></div>
+        <details class="nav-more" id="secondary-navigation">
+          <summary class="nav-label">MORE WORKSPACE</summary>
+          <div class="nav-list">
+            <button class="nav-item" type="button" data-page="overview" data-nav-label="Overview" aria-label="Open database overview">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H14v-6h-4v6H3z"></path></svg><span>Overview</span>
+            </button>
+            <button class="nav-item" type="button" data-page="collection" data-nav-label="Collection" aria-label="Open Collection data">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M8 9h8M8 13h8M8 17h5"></path></svg><span>Collection</span>
+            </button>
+            <button class="nav-item" type="button" data-page="fleet" data-nav-label="Fleet" aria-label="Open Fleet data">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h12v10H2zM14 10h4l4 4v3h-8zM6 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM18 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"></path></svg><span>Fleet</span>
+            </button>
+            <button class="nav-item" type="button" data-page="agent-activity" data-nav-label="Execution details" aria-label="Open technical execution details">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19v-6M9 19V5M15 19V9M21 19V3"></path></svg><span>Execution details</span>
+            </button>
+            <button class="nav-item" type="button" data-page="recovery" data-nav-label="Recovery workflow" aria-label="Open Recovery workflow guide">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a8 8 0 1 1-1 7M4 7V2M4 7h5M12 7v5l3 2"></path></svg><span>Recovery guide</span>
+            </button>
+          </div>
+        </details>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="footer-mark">DAWR</span>
+        <span>Operations workspace</span>
+      </div>
+    </aside>
+
+    <div class="nav-feedback" id="nav-feedback" role="status" aria-live="polite" hidden></div>
+
+    <main class="main-content" id="top">
+      <div class="content-wrap">
+        <section class="page-view overview-page" id="page-overview" data-page-view="overview" hidden>
+        <div class="breadcrumb"><span>WORKSPACE</span><span class="crumb">›</span><strong>Overview</strong></div>
+        <section class="page-header">
+          <div>
+            <div class="eyebrow">OPERATIONS / COLLECTION INTELLIGENCE</div>
+            <h1>Operations overview</h1>
+            <p class="subtitle">Review connected collection data when available. To run the Phase 2 synthetic recovery demo, start in Planning.</p>
+          </div>
+          <div class="overview-header-actions">
+            <div class="scope-chip"><span class="scope-dot"></span><span id="overview-source-label">CONNECTING</span><span class="scope-separator">·</span><span>SIMULATION POLICY</span></div>
+            <a class="button button-primary" href="#planning">Start planning</a>
+          </div>
+        </section>
+
+        <section class="truth-note" aria-label="Data provenance notice">
+          <span class="note-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5v.5"></path></svg></span>
+          <div><strong>Data provenance</strong><p>Records are read from PostgreSQL. Eligibility uses the simulation source policy: readings tagged as hardware are shown but cannot qualify in this view. A hardware source tag is database provenance, not independent device attestation. Estimated liters are calculated from container capacity and fill percentage; they are not measured weight.</p></div>
+        </section>
+
+        <section class="overview-metrics" aria-label="Collection summary" id="overview-metrics" hidden>
+          <article class="overview-metric"><span>Total containers</span><strong id="metric-total">—</strong><small>Evaluated in the current response</small></article>
+          <article class="overview-metric"><span>Eligible for collection</span><strong id="metric-eligible">—</strong><small>Passed the collection policy</small></article>
+          <article class="overview-metric"><span>Excluded</span><strong id="metric-excluded">—</strong><small>Not eligible under this policy</small></article>
+          <article class="overview-metric"><span>Estimated collection volume</span><strong id="metric-volume">—</strong><small>Eligible containers only · liters</small></article>
+        </section>
+
+        <section class="panel overview-data-panel" aria-label="Container collection status">
+          <div class="panel-header overview-panel-header">
+            <div><h2>Container collection status</h2><p>Latest available reading per container and its eligibility decision.</p></div>
+            <div class="overview-actions"><span class="overview-updated" id="overview-updated">Not loaded</span><button class="button button-secondary" id="overview-refresh" type="button">Refresh</button></div>
+          </div>
+          <div class="overview-state" id="overview-loading" role="status"><span class="state-spinner" aria-hidden="true"></span><div><strong>Connecting to DAWR</strong><p>Loading collection data from the database…</p></div></div>
+          <div class="overview-state overview-state-error" id="overview-error" role="alert" hidden><div><strong>Live collection data is unavailable</strong><p id="overview-error-message">The database-backed collection snapshot could not be loaded.</p><p class="overview-demo-note">This affects the read-only Overview, Collection and Fleet data views. It does not prevent the Phase 2 synthetic Agent workflow. Start it from Planning.</p><button class="button button-secondary" id="overview-retry" type="button">Retry database connection</button></div></div>
+          <div class="overview-state" id="overview-empty" role="status" hidden><div><strong>No containers found</strong><p>The database query succeeded, but no container records were returned.</p></div></div>
+          <div class="overview-table-wrap" id="overview-content" hidden>
+            <table class="overview-table">
+              <thead><tr><th scope="col">Container</th><th scope="col">Fill level</th><th scope="col">Estimated contents</th><th scope="col">Source / quality</th><th scope="col">Last reading</th><th scope="col">Eligibility</th></tr></thead>
+              <tbody id="overview-rows"></tbody>
+            </table>
+          </div>
+          <div class="overview-panel-footer"><span id="overview-mode-label">Policy: simulation</span><span>Read-only · no collection action is triggered</span></div>
+        </section>
+
+        <footer class="page-footer"><span>DAWR · OPERATIONS WORKSPACE</span><span>DATABASE READ / COLLECTION POLICY</span></footer>
+      </section>
+
+        <section class="page-view collection-page" id="page-collection" data-page-view="collection" hidden>
+          <div class="breadcrumb"><span>WORKSPACE</span><span class="crumb">›</span><strong>Collection</strong></div>
+          <section class="page-header collection-header">
+            <div>
+              <div class="eyebrow">WORKSPACE / COLLECTION INTELLIGENCE</div>
+              <h1>Collection</h1>
+              <p class="subtitle">Review container readings, collection eligibility and data quality.</p>
+            </div>
+            <div class="collection-actions"><div class="collection-scope" aria-label="Data connection status"><span class="scope-dot" aria-hidden="true"></span><span id="collection-source-label">CONNECTING TO DATABASE</span></div><button class="button button-secondary" id="collection-refresh" type="button">Refresh</button></div>
+          </section>
+          <div class="truth-note collection-truth-note" role="note">
+            <span class="note-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 10.5v5M12 7.5h.01"></path></svg></span>
+            <div><strong>Data provenance</strong><p>This page uses the same read-only PostgreSQL Collection Intelligence response as Overview. Eligibility follows the selected simulation source policy. Estimated liters are volume estimates from capacity and fill percentage, not measured weight; a stored hardware source tag is not device attestation.</p></div>
+          </div>
+          <section class="collection-summary" aria-label="Collection summary">
+            <article class="collection-metric"><span class="metric-label">Total containers</span><strong id="collection-metric-total">—</strong><span class="metric-help">Awaiting a verified snapshot</span></article>
+            <article class="collection-metric"><span class="metric-label">Eligible for collection</span><strong id="collection-metric-eligible">—</strong><span class="metric-help">Based on the active collection policy</span></article>
+            <article class="collection-metric"><span class="metric-label">Excluded from collection</span><strong id="collection-metric-excluded">—</strong><span class="metric-help">Reasons remain visible per container</span></article>
+            <article class="collection-metric"><span class="metric-label">Estimated collection demand</span><strong id="collection-metric-volume">—</strong><span class="metric-help">Liters · eligible containers only</span></article>
+          </section>
+
+          <article class="panel collection-table-panel">
+            <div class="panel-header"><div><h2>Container decisions</h2><p>Latest reading and eligibility result for each container.</p></div><span class="quiet-label" id="collection-updated">NOT LOADED</span></div>
+            <div class="collection-state" id="collection-state" role="status" aria-live="polite">Connecting to DAWR Collection Intelligence…</div>
+            <div class="collection-table-wrap">
+              <table class="collection-table">
+                <thead><tr><th scope="col">Container</th><th scope="col">Fill level</th><th scope="col">Estimated volume</th><th scope="col">Source &amp; quality</th><th scope="col">Measured at</th><th scope="col">Decision</th></tr></thead>
+                <tbody id="collection-rows"><tr class="collection-empty-row"><td colspan="6"><div class="collection-empty"><span class="collection-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M8 9h8M8 13h8M8 17h5"></path></svg></span><strong>Container data is not connected</strong><p>When a trusted snapshot is available, this table will show each container’s latest reading, source provenance and Collection Intelligence decision.</p></div></td></tr></tbody>
+              </table>
+            </div>
+            <div class="collection-table-footnote"><span>Decision source</span><strong id="collection-mode-label">Collection Policy · read-only · simulation</strong></div>
+          </article>
+
+          <section class="panel collection-policy-panel" aria-labelledby="collection-policy-title">
+            <div class="panel-header"><div><h2 id="collection-policy-title">Eligibility policy</h2><p>Conditions evaluated before a container enters planning.</p></div><span class="quiet-label">DETERMINISTIC RULES</span></div>
+            <ol class="collection-policy-list">
+              <li><span class="policy-step">01</span><div><strong>Operational availability</strong><p>Container and routing node must both be active.</p></div></li>
+              <li><span class="policy-step">02</span><div><strong>Reading integrity</strong><p>A reading must exist, have a recognized source and valid quality, and contain finite values within valid ranges.</p></div></li>
+              <li><span class="policy-step">03</span><div><strong>Reading freshness</strong><p>The timestamp must be timezone-aware, not in the future and within the configured freshness window.</p></div></li>
+              <li><span class="policy-step">04</span><div><strong>Collection threshold</strong><p>Fill level must meet or exceed the container’s configured threshold.</p></div></li>
+              <li><span class="policy-step">05</span><div><strong>Mode source allowlist</strong><p>After the threshold is met, the reading source must be allowed by the selected collection mode.</p></div></li>
+            </ol>
+            <div class="collection-policy-note"><strong>Policy is deterministic and ordered</strong><p>The backend evaluates availability, reading integrity, freshness and threshold before enforcing the selected mode’s source allowlist. The Agent does not invent eligibility.</p></div>
+          </section>
+
+          <section class="panel collection-reasons-panel" aria-labelledby="collection-reasons-title">
+            <div class="panel-header"><div><h2 id="collection-reasons-title">Decision reasons</h2><p>Examples of outcomes returned by the policy.</p></div></div>
+            <ul class="collection-reason-list">
+              <li><span class="reason-dot reason-eligible"></span><span>Collection required</span></li>
+              <li><span class="reason-dot"></span><span>Below threshold</span></li>
+              <li><span class="reason-dot"></span><span>Missing, stale or future-dated reading</span></li>
+              <li><span class="reason-dot"></span><span>Unreliable or invalid reading data</span></li>
+              <li><span class="reason-dot"></span><span>Unsupported or disallowed source</span></li>
+              <li><span class="reason-dot"></span><span>Container or routing node unavailable</span></li>
+            </ul>
+          </section>
+          <footer class="page-footer"><span>DAWR · OPERATIONS WORKSPACE</span><span>DESIGN PREVIEW / COLLECTION</span></footer>
+        </section>
+
+        <section class="page-view fleet-page" id="page-fleet" data-page-view="fleet" hidden>
+          <div class="breadcrumb"><span>WORKSPACE</span><span class="crumb">›</span><strong>Fleet</strong></div>
+
+          <section class="page-header fleet-header">
+            <div>
+              <div class="eyebrow">WORKSPACE / FLEET READINESS</div>
+              <h1>Fleet</h1>
+              <p class="subtitle">Review vehicle configuration, operational status and eligibility for planning.</p>
+            </div>
+            <div class="fleet-actions">
+              <div class="fleet-scope" aria-label="Data connection status">
+                <span class="scope-dot" aria-hidden="true"></span>
+                <span id="fleet-source-label">DATABASE NOT LOADED</span>
+              </div>
+              <button class="button button-secondary" id="fleet-refresh" type="button">Refresh</button>
+            </div>
+          </section>
+
+          <section class="truth-note fleet-truth-note" aria-label="Fleet data boundary">
+            <span class="note-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 10.5v5M12 7.5h.01"></path></svg>
+            </span>
+            <div>
+              <strong>What this Fleet snapshot contains</strong>
+              <p>The current vehicle model contains capacity, reload limit, shift limit, operational status and start/reload/end depot references. It does not currently provide driver assignments, live GPS position, fuel level, odometer or maintenance history. Those details will not be presented as live fleet data.</p>
+            </div>
+          </section>
+
+          <div class="fleet-state" id="fleet-state" role="status" aria-live="polite">Loading the read-only fleet snapshot…</div>
+          <section class="fleet-summary" aria-label="Fleet summary">
+            <article class="fleet-metric">
+              <span class="metric-label">Registered vehicles</span>
+              <strong id="fleet-metric-total">—</strong>
+              <span class="metric-help">Vehicle records in the database snapshot</span>
+            </article>
+            <article class="fleet-metric">
+              <span class="metric-label">Eligible for planning</span>
+              <strong id="fleet-metric-eligible">—</strong>
+              <span class="metric-help">Pass vehicle and depot constraints</span>
+            </article>
+            <article class="fleet-metric">
+              <span class="metric-label">Excluded from planning</span>
+              <strong id="fleet-metric-excluded">—</strong>
+              <span class="metric-help">Status or configuration blockers</span>
+            </article>
+            <article class="fleet-metric">
+              <span class="metric-label">Registered capacity</span>
+              <strong id="fleet-metric-capacity">—</strong>
+              <span class="metric-help" id="fleet-capacity-help">Sum of configured capacities for one load · liters</span>
+            </article>
+          </section>
+
+          <section class="panel fleet-table-panel" aria-labelledby="fleet-table-title">
+            <div class="panel-header">
+              <div>
+                <h2 id="fleet-table-title">Vehicle register</h2>
+                <p>Configured vehicle limits and the result of the planning eligibility checks.</p>
+              </div>
+              <span class="quiet-label" id="fleet-updated">NOT LOADED</span>
+            </div>
+            <div class="fleet-table-wrap">
+              <table class="fleet-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Vehicle</th>
+                    <th scope="col">Operational status</th>
+                    <th scope="col">Capacity</th>
+                    <th scope="col">Reload limit</th>
+                    <th scope="col">Shift limit</th>
+                    <th scope="col">Depot configuration</th>
+                    <th scope="col">Planning eligibility</th>
+                  </tr>
+                </thead>
+                <tbody id="fleet-rows">
+                  <tr class="fleet-empty-row">
+                    <td colspan="7">
+                      <div class="fleet-empty">
+                        <span class="fleet-empty-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24"><path d="M2 7h12v10H2zM14 10h4l4 4v3h-8zM6 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM18 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"></path></svg>
+                        </span>
+                        <strong>Vehicle data is not connected</strong>
+                        <p>When a verified vehicle snapshot is available, this register will show each vehicle’s configured limits, depot references, status and planning eligibility.</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="fleet-table-footnote">
+              <span>Eligibility source</span>
+              <strong id="fleet-snapshot-label">Planning eligibility · waiting for a database snapshot</strong>
+            </div>
+          </section>
+
+          <section class="panel fleet-readiness-panel" aria-labelledby="fleet-readiness-title">
+            <div class="panel-header">
+              <div>
+                <h2 id="fleet-readiness-title">Planning eligibility</h2>
+                <p>A vehicle is considered only when every required condition passes.</p>
+              </div>
+              <span class="quiet-label">DETERMINISTIC CHECKS</span>
+            </div>
+            <ol class="fleet-check-list">
+              <li><span class="fleet-check-number">01</span><div><strong>Available status</strong><p>The vehicle status must be <code>available</code>; in-service, maintenance and disabled vehicles are excluded.</p></div></li>
+              <li><span class="fleet-check-number">02</span><div><strong>Valid capacity</strong><p>Configured capacity must be finite and greater than zero liters.</p></div></li>
+              <li><span class="fleet-check-number">03</span><div><strong>Valid reload limit</strong><p>Maximum reloads must be a non-negative integer.</p></div></li>
+              <li><span class="fleet-check-number">04</span><div><strong>Positive shift limit</strong><p>The configured shift duration must be greater than zero minutes.</p></div></li>
+              <li><span class="fleet-check-number">05</span><div><strong>Active depot nodes</strong><p>Start, reload and end depot nodes must all be active.</p></div></li>
+            </ol>
+            <div class="fleet-readiness-note">
+              <strong>Available does not automatically mean planning-eligible</strong>
+              <p>The planning input loader checks the vehicle’s limits and all three depot nodes before admitting it to the solver input.</p>
+            </div>
+          </section>
+
+          <footer class="page-footer">
+            <span>DAWR · OPERATIONS WORKSPACE</span>
+            <span>DATABASE-BACKED FLEET READINESS</span>
+          </footer>
+        </section>
+
+      <section class="page-view planning-page" id="page-planning" data-page-view="planning">
+        <div class="breadcrumb"><span>WORKSPACE</span><span class="crumb">›</span><strong>Planning</strong></div>
+        <section class="page-header planning-header">
+          <div>
+            <div class="eyebrow">START HERE / PLAN &amp; RECOVER</div>
+            <h1>Plan a collection response</h1>
+            <p class="subtitle">Describe what happened and what you need. DAWR prepares a route proposal, checks it and saves it for supervisor review.</p>
+          </div>
+          <div class="scope-chip"><span class="scope-dot"></span><span>PHASE 2 DEMONSTRATION</span></div>
+        </section>
+
+        <section class="truth-note" aria-label="Planning data and execution boundary">
+          <span class="note-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5v.5"></path></svg></span>
+          <div><strong>What this demonstration uses</strong><p>Collection jobs, vehicles and coordinates are synthetic. OSRM provides a real road-network matrix and Open-Meteo provides real weather context for the synthetic location. Weather does not change the solver. Every saved proposal remains a draft for human review; no vehicle is dispatched.</p></div>
+        </section>
+
+        <section class="planning-steps" aria-label="How to use DAWR">
+          <div><span>1</span><div><strong>Describe the issue</strong><small>Write what happened and what you need.</small></div></div>
+          <div><span>2</span><div><strong>Run DAWR</strong><small>The Agent selects tools; the solver plans and the validator checks.</small></div></div>
+          <div><span>3</span><div><strong>Review the proposal</strong><small>Inspect the result, then open Supervisor review.</small></div></div>
+        </section>
+
+        <section class="panel planning-goal-panel" aria-labelledby="planning-goal-title">
+          <div class="panel-header">
+            <div><h2 id="planning-goal-title">Describe the issue</h2><p>Write the problem in your own words. DAWR chooses the approved tools and follows the planning checks.</p></div>
+            <span class="quiet-label">AI-ASSISTED PLANNING</span>
+          </div>
+          <label class="agent-goal-label" for="planning-goal-input">What happened and what should DAWR do?</label>
+          <textarea id="planning-goal-input" rows="4" maxlength="4000" dir="auto">تعطلت المركبة V002 قبل بدء الجولة. هل تستطيع المركبات المتبقية خدمة جميع مهام الجمع؟ وضّح أثر التعافي على الزمن والمسافة، واستخدم الطقس كسياق فقط، ثم احفظ المقترح لمراجعة المشرف دون تنفيذ.</textarea>
+          <div class="agent-goal-controls">
+            <div class="agent-routing-label"><span>Demonstration case</span>
+              <span class="planning-routing-value">Irbid vehicle-failure scenario · synthetic jobs</span>
+              <input id="planning-scenario-id" type="hidden" value="synthetic_vehicle_failure_osrm_v1">
+            </div>
+            <div class="agent-routing-label"><span>Road data source</span>
+              <span class="planning-routing-value" id="planning-routing-display">OSRM driving matrix · external road service</span>
+              <input id="planning-routing-mode" type="hidden" value="osrm_driving">
+            </div>
+            <button class="button button-primary" id="planning-run-button" type="button">Run DAWR</button>
+          </div>
+          <p class="agent-goal-help">The Agent chooses the tools needed for the request. Try another vehicle by replacing V002 with V001. OSRM uses a car profile and is not certified for truck height, weight or access restrictions.</p>
+          <p class="agent-run-status" id="planning-run-status" role="status" aria-live="polite">Ready. Describe the issue, then run DAWR to prepare a proposal.</p>
+          <section class="agent-final-response" id="planning-final-response" hidden aria-live="polite">
+            <div class="agent-final-heading"><strong>DAWR result</strong><span id="planning-run-id"></span></div>
+            <p id="planning-final-text"></p>
+            <div class="agent-run-meta" id="planning-run-meta"></div>
+            <div class="agent-external-tools" id="planning-external-tools"></div>
+            <div class="planning-result-actions">
+              <button class="button button-secondary" id="planning-open-trace" type="button">See how DAWR worked</button>
+              <button class="button button-secondary" id="planning-open-approvals" type="button" hidden>Review saved plan</button>
+            </div>
+          </section>
+        </section>
+
+        <section class="planning-results" id="planning-results" hidden aria-live="polite">
+          <div class="planning-results-heading"><div><div class="eyebrow">CHECKED RESULTS</div><h2>Plan results</h2><p>Only plans that passed independent validation are shown as valid.</p></div><span class="quiet-label" id="planning-result-provenance">SYNTHETIC</span></div>
+          <section class="panel planning-route-map-panel" id="planning-route-map" hidden aria-labelledby="planning-route-map-title">
+            <div class="planning-route-map-heading">
+              <div><div class="eyebrow">ROAD-NETWORK VIEW</div><h2 id="planning-route-map-title">Planned vehicle routes</h2><p>Road geometry follows the stop order selected by PyVRP. It does not re-optimize the plan.</p></div>
+              <span class="quiet-label" id="planning-route-map-status">OSRM ROUTE GEOMETRY</span>
+            </div>
+            <div class="planning-route-map-switch" role="group" aria-label="Select plan to display">
+              <button class="planning-map-plan-button" type="button" data-route-map-plan="baseline" aria-pressed="false">Baseline</button>
+              <button class="planning-map-plan-button is-active" type="button" data-route-map-plan="recovery" aria-pressed="true">Recovery</button>
+            </div>
+            <div class="planning-route-map-layout">
+              <div class="planning-route-map-canvas-wrap">
+                <div class="planning-route-map-canvas" id="planning-route-map-canvas" role="region" aria-label="Interactive road-network map of planned collection routes"></div>
+                <p class="planning-route-map-fallback" id="planning-route-map-fallback" hidden></p>
+              </div>
+              <aside class="planning-route-map-details" id="planning-route-map-details" aria-live="polite"></aside>
+            </div>
+            <p class="planning-route-map-disclaimer">Synthetic access anchors · OSRM driving profile, not HGV-certified · no live vehicle positions. Plan distance and time remain the validated planning-matrix metrics. Map tiles © OpenStreetMap contributors.</p>
+          </section>
+          <div class="planning-weather-card" id="planning-weather-card" hidden>
+            <div class="planning-weather-heading"><div><strong>Operational weather context</strong><span id="planning-weather-location">Synthetic scenario centroid</span></div><span class="quiet-label">CONTEXT ONLY</span></div>
+            <div class="planning-weather-metrics" id="planning-weather-metrics"></div>
+            <p class="planning-weather-attribution"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · values are normalized/aggregated for this demo.</p>
+            <p>Weather is not used to alter route costs, the solver objective or feasibility constraints.</p>
+          </div>
+          <div class="planning-plan-grid" id="planning-plan-grid"></div>
+          <article class="panel planning-comparison" id="planning-comparison" hidden>
+            <div class="panel-header"><div><h2>Baseline vs recovery</h2><p>Comparison returned by DAWR's scenario comparison tool.</p></div><span class="quiet-label">SAME SYNTHETIC SNAPSHOT</span></div>
+            <div class="planning-comparison-grid" id="planning-comparison-grid"></div>
+            <div class="planning-reassignments" id="planning-reassignments"></div>
+          </article>
+          <p class="planning-result-boundary">Synthetic scenario · no live sensor data · no plan activation or vehicle dispatch.</p>
+        </section>
+
+        <footer class="page-footer"><span>DAWR · OPERATIONS WORKSPACE</span><span>AGENT-ASSISTED PLANNING / HUMAN REVIEW REQUIRED</span></footer>
+      </section>
+
+      <section class="page-view" id="page-agent-activity" data-page-view="agent-activity" hidden>
+        <div class="breadcrumb"><span>REVIEW &amp; EVIDENCE</span><span class="crumb">›</span><strong>Execution details</strong></div>
+
+        <section class="page-header">
+          <div>
+            <div class="eyebrow">OPERATIONS / AUDIT</div>
+            <h1>How DAWR worked</h1>
+            <p class="subtitle">Optional details: inspect the tools, results, timings and errors from the latest run. Start a task from Planning.</p>
+          </div>
+          <div class="scope-chip">
+            <span class="scope-dot"></span>
+            <span>SYNTHETIC MVP</span>
+            <span class="scope-separator">·</span>
+            <span>LOCAL ONLY</span>
+          </div>
+        </section>
+
+        <section class="truth-note" aria-label="Agent operating boundary">
+          <span class="note-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5v.5"></path></svg>
+          </span>
+          <div>
+            <strong>Controlled demonstration environment</strong>
+            <p>This page is an optional audit view, not where you start a task. It shows the tools and results from the latest run in this browser session. The scenario is synthetic; no live vehicle or dispatch action is available.</p>
+          </div>
+        </section>
+
+        <section class="main-grid" aria-label="Agent activity workspace">
+          <article class="panel trace-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Execution trace</h2>
+                <p>Choose a step to inspect its details on the right.</p>
+              </div>
+              <span class="quiet-label" id="trace-kind-label">RUN TRACE</span>
+            </div>
+            <div class="empty-state" id="trace-empty">
+              <div class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M3 17.5 8.2 12l3.7 3.4L20.5 6"></path><path d="M15.5 6h5v5"></path></svg>
+              </div>
+              <h3>No run in this browser session yet</h3>
+              <p>Start a task in Planning. After it finishes, return here to inspect the actual tool calls, results and validation.</p>
+              <button class="button button-secondary" id="load-example" type="button">View an example (not a real run)</button>
+              <span class="example-caption">Illustrative only · does not call the Agent or change DAWR data</span>
+            </div>
+            <div class="demo-trace" id="demo-trace" hidden aria-live="polite">
+              <div class="demo-toolbar">
+                <span class="demo-label"><span class="demo-dot"></span> ILLUSTRATIVE EXAMPLE</span>
+                <button class="text-button" id="clear-example" type="button">Clear preview</button>
+              </div>
+              <div class="trace-list" id="trace-list" aria-label="Agent tool-call steps"></div>
+              <p class="demo-disclaimer">These example steps demonstrate the interface only. They are not real Agent events, timestamps, tool arguments or results.</p>
+            </div>
+            <div class="panel-footnote">The trace is returned from the latest Agent run in this browser session. Saved drafts and human decisions persist in the local review store.</div>
+          </article>
+
+          <article class="panel inspector-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Tool call inspector</h2>
+                <p>Arguments, result and execution metadata for the selected step.</p>
+              </div>
+            </div>
+            <div class="inspector-empty" id="inspector-empty">
+              <div class="document-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20H6z"></path><path d="M14 3.5v4h4M9 12h6M9 16h6"></path></svg>
+              </div>
+              <strong>No tool call selected</strong>
+              <p>Choose a step from the execution trace to inspect its details.</p>
+            </div>
+            <div class="inspector-detail" id="inspector-detail" hidden>
+              <div class="detail-topline">
+                <span class="demo-label" id="inspector-kind-label"><span class="demo-dot"></span> EXAMPLE DATA</span>
+                <span class="step-number" id="detail-step">STEP 01</span>
+              </div>
+              <div class="detail-heading">
+                <h3 id="detail-title">—</h3>
+                <p id="detail-description">—</p>
+              </div>
+              <div class="detail-section">
+                <span class="detail-label" id="detail-arguments-label">Illustrative arguments</span>
+                <pre id="detail-arguments"></pre>
+                <p class="detail-help" id="detail-arguments-help">Example structure only — not a validated live tool request.</p>
+              </div>
+              <div class="detail-section result-section">
+                <span class="detail-label" id="detail-result-label">Illustrative result</span>
+                <p id="detail-result"></p>
+              </div>
+            </div>
+            <div class="inspector-fields" id="inspector-fields">
+              <div><span>Tool name</span><b id="field-tool">—</b></div>
+              <div><span>Tool status</span><b id="field-status">—</b></div>
+              <div><span>Error code</span><b id="field-error">—</b></div>
+              <div><span>Duration</span><b id="field-duration">—</b></div>
+            </div>
+          </article>
+
+          <article class="panel tools-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Available Agent tools</h2>
+                <p>Allowlisted operations exposed to the current Agent runtime.</p>
+              </div>
+              <span class="quiet-label">6 TOOLS</span>
+            </div>
+            <div class="tool-list">
+              <div class="tool-row">
+                <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg></span>
+                <div class="tool-copy"><strong>get_collection_status</strong><span>Read collection state and source provenance.</span></div>
+                <span class="tool-kind">READ</span>
+              </div>
+              <div class="tool-row">
+                <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 16l4-5 3 2 5-7"></path><circle cx="6" cy="16" r="1"></circle></svg></span>
+                <div class="tool-copy"><strong>preview_collection_plan</strong><span>Call the selected routing source, solve and independently validate.</span></div>
+                <span class="tool-kind">PREVIEW</span>
+              </div>
+              <div class="tool-row">
+                <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 4v6M17 4v6M5 13h14v7H5z"></path><path d="M9 16h6"></path></svg></span>
+                <div class="tool-copy"><strong>simulate_vehicle_failure</strong><span>Evaluate a vehicle disruption scenario.</span></div>
+                <span class="tool-kind">SIMULATE</span>
+              </div>
+              <div class="tool-row">
+                <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h6v6H4zM14 12h6v6h-6zM10 9h4v6"></path></svg></span>
+                <div class="tool-copy"><strong>compare_plan_scenarios</strong><span>Compare plans from the same captured snapshot.</span></div>
+                <span class="tool-kind">COMPARE</span>
+              </div>
+              <div class="tool-row">
+                <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v2M5.6 5.6 7 7M3 12h2M19 12h2M17 7l1.4-1.4M8 16a4.5 4.5 0 1 1 8 0l-1.3 1.5V20H9.3v-2.5zM10 22h4"></path></svg></span>
+                <div class="tool-copy"><strong>get_operational_weather</strong><span>Fetch real weather context for the synthetic scenario centroid.</span></div>
+                <span class="tool-kind">EXTERNAL</span>
+              </div>
+              <div class="tool-row">
+                <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"></path></svg></span>
+                <div class="tool-copy"><strong>save_plan_draft</strong><span>Persist a validated synthetic draft for human review.</span></div>
+                <span class="tool-kind">WRITE</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel boundary-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Runtime boundaries</h2>
+                <p>What the current Agent can and cannot do.</p>
+              </div>
+            </div>
+            <div class="boundary-list">
+              <div class="boundary-row"><span>Tool access</span><strong class="value-neutral">Allowlisted only</strong></div>
+              <div class="boundary-row"><span>Plan storage</span><strong>Local SQLite draft only</strong></div>
+              <div class="boundary-row"><span>Human approval</span><strong>Separate review API</strong></div>
+              <div class="boundary-row"><span>Plan activation</span><strong>Not implemented</strong></div>
+              <div class="boundary-row"><span>Vehicle dispatch</span><strong>Not implemented</strong></div>
+            </div>
+            <div class="boundary-note">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.3 8.2-8 10-4.7-1.8-8-5-8-10V6z"></path><path d="m8.5 12 2.2 2.2 4.8-5"></path></svg>
+              <p>The Agent can save validated synthetic drafts. Only a human can record a review decision. No plan activation or vehicle dispatch is available.</p>
+            </div>
+          </article>
+        </section>
+
+        <footer class="page-footer">
+          <span>DAWR · OPERATIONS WORKSPACE</span>
+          <span>LOCAL AGENT RUN / TOOL AUDIT</span>
+        </footer>
+
+        </section>
+
+        <section class="page-view recovery-page" id="page-recovery" data-page-view="recovery" hidden>
+          <div class="breadcrumb"><span>REVIEW &amp; EVIDENCE</span><span class="crumb">›</span><strong>Recovery workflow</strong></div>
+          <section class="page-header recovery-header">
+            <div>
+              <div class="eyebrow">RECOVERY GUIDE</div>
+              <h1>Recovery workflow</h1>
+              <p class="subtitle">This page explains the recovery process. In the Phase 2 demo, start the actual recovery run from Planning.</p>
+              <p class="recovery-boundary">A saved proposal still requires supervisor review. No automatic dispatch occurs.</p>
+            </div>
+          </section>
+
+          <div class="recovery-grid recovery-grid-top">
+            <article class="panel recovery-queue-panel">
+              <div class="panel-header"><div><h2>Start a recovery run</h2><p>Use the prepared V002 failure demonstration.</p></div></div>
+              <div class="recovery-empty">
+                <span class="recovery-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"></path><path d="M5.6 9a7 7 0 0 1 12-2L20 9M4 15l2.4 2a7 7 0 0 0 12-2"></path></svg></span>
+                <strong>Recovery starts in Planning</strong>
+                <p>This Phase 2 demo uses synthetic vehicle and job data. There is no live incident feed; DAWR creates the recovery proposal after you start the scenario.</p>
+                <a class="button button-primary" href="#planning">Go to Planning</a>
+              </div>
+              <p class="recovery-footnote">Synthetic demonstration only · no live incident ingestion or dispatch.</p>
+            </article>
+
+            <article class="panel recovery-workflow-panel">
+              <div class="panel-header"><div><h2>Typical recovery steps</h2><p>How DAWR structures a disruption response.</p></div></div>
+              <ol class="workflow-list">
+                <li><span class="workflow-number">1</span><div><strong>Select a disruption scenario</strong><p>Choose a prepared scenario in Planning.</p></div></li>
+                <li><span class="workflow-number">2</span><div><strong>Isolate affected work</strong><p>Keep unaffected assignments out of scope.</p></div></li>
+                <li><span class="workflow-number">3</span><div><strong>Replan and validate</strong><p>Recheck capacity, route and shift limits.</p></div></li>
+                <li><span class="workflow-number">4</span><div><strong>Supervisor review</strong><p>Review the saved proposal and its validation evidence.</p></div></li>
+                <li><span class="workflow-number">5</span><div><strong>Record the decision</strong><p>Approve or reject the draft. This does not dispatch vehicles.</p></div></li>
+              </ol>
+            </article>
+          </div>
+
+          <div class="recovery-grid recovery-grid-bottom">
+            <article class="panel impact-panel">
+              <div class="panel-header"><div><h2>What this demo does not connect</h2><p>These capabilities are not represented as live data.</p></div></div>
+              <dl class="impact-list">
+                <div><dt>Live incident events</dt><dd>Not connected</dd></div>
+                <div><dt>Live fleet telemetry</dt><dd>Not connected</dd></div>
+                <div><dt>Route feasibility</dt><dd>Checked in synthetic runs</dd></div>
+                <div><dt>Shift feasibility</dt><dd>Checked by validator</dd></div>
+                <div><dt>Live operational snapshot</dt><dd class="required-value">Not connected</dd></div>
+              </dl>
+            </article>
+            <article class="panel safeguards-panel">
+              <div class="panel-header"><div><h2>Recovery safeguards</h2><p>Controls that protect the original plan and approval boundary.</p></div></div>
+              <ul class="safeguard-list">
+                <li>Fresh snapshot before replanning</li>
+                <li>Replan eligible jobs against remaining fleet and capacity limits</li>
+                <li>Run independent validation after solving</li>
+                <li>Record supervisor review before any future operational action</li>
+                <li>Activation and dispatch are not implemented in this MVP</li>
+              </ul>
+            </article>
+          </div>
+          <footer class="page-footer"><span>DAWR · OPERATIONS WORKSPACE</span><span>RECOVERY WORKFLOW GUIDE</span></footer>
+        </section>
+
+
+        <section class="page-view approvals-page" id="page-approvals" data-page-view="approvals" hidden>
+          <div class="breadcrumb"><span>REVIEW &amp; EVIDENCE</span><span class="crumb">›</span><strong>Supervisor review</strong></div>
+
+          <section class="page-header approvals-header">
+            <div>
+              <div class="eyebrow">SUPERVISOR REVIEW</div>
+              <h1>Review a recovery plan</h1>
+              <p class="subtitle">Check the proposal prepared by DAWR, inspect its evidence, then record the supervisor's decision.</p>
+              <p class="approvals-source-note" id="approvals-source-note">Approve records the review only. It does not activate a route or dispatch a vehicle.</p>
+            </div>
+          </section>
+
+          <div class="approvals-grid">
+            <article class="panel approval-queue-panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Plans awaiting review</h2>
+                  <p>Select a saved proposal to inspect its impact, assignments and validation.</p>
+                </div>
+                <button class="text-button" id="approval-refresh-button" type="button">Refresh</button>
+              </div>
+
+              <div class="approval-queue-loading" id="approval-queue-loading" hidden>Loading pending drafts…</div>
+              <div class="approval-queue-error" id="approval-queue-error" hidden role="alert"></div>
+              <div class="approval-queue-list" id="approval-queue-list" aria-label="Pending plan drafts"></div>
+              <div class="approval-queue-empty" id="approval-queue-empty">
+                <span class="approval-empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"></path><path d="M14 3.5v4h4M9 12h6M9 16h6"></path></svg>
+                </span>
+                <strong id="approval-queue-empty-title">No pending proposals</strong>
+                <p id="approval-queue-empty-description">Validated proposals saved from Planning will appear here.</p>
+                <a class="button button-secondary" id="approval-queue-empty-action" href="#planning">Start in Planning</a>
+              </div>
+
+              <div class="approval-queue-footnote">
+                <span class="approval-footnote-mark" aria-hidden="true"></span>
+                <p>Saved locally on this computer · synthetic demonstration plans only.</p>
+              </div>
+            </article>
+
+            <article class="panel approval-detail-panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Selected proposal</h2>
+                  <p>Review what changes and confirm the checks before deciding.</p>
+                </div>
+              </div>
+
+              <section class="approval-selection-empty" id="approval-selection-empty">
+                <span class="approval-empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M5 3.5h9l5 5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"></path><path d="M14 3.5v5h5M8 13h8M8 17h5"></path><path d="m14.5 17 1.5 1.5 3-3"></path></svg>
+                </span>
+                <strong>Select a proposal</strong>
+                <p>Choose a pending plan from the queue to review its impact and supporting evidence.</p>
+              </section>
+
+              <section class="approval-detail" id="approval-detail" hidden aria-live="polite">
+                <div class="approval-detail-topline">
+                  <div class="approval-detail-heading-copy">
+                    <span class="approval-detail-kicker">RECOVERY PROPOSAL</span>
+                    <strong id="approval-detail-title">—</strong>
+                    <p id="approval-summary" class="approval-summary"></p>
+                  </div>
+                  <span id="approval-detail-status">PENDING</span>
+                </div>
+
+                <div class="approval-metrics" id="approval-metrics"></div>
+
+                <section class="approval-impact" id="approval-impact" hidden aria-labelledby="approval-impact-title">
+                  <div class="approval-section-heading">
+                    <div>
+                      <h3 id="approval-impact-title">Operational impact</h3>
+                      <p>Baseline compared with the recovery proposal.</p>
+                    </div>
+                  </div>
+                  <div class="approval-impact-table-wrap">
+                    <table class="approval-impact-table">
+                      <thead>
+                        <tr><th scope="col">Measure</th><th scope="col">Baseline</th><th scope="col">Recovery</th><th scope="col">Change</th></tr>
+                      </thead>
+                      <tbody id="approval-impact-rows"></tbody>
+                    </table>
+                  </div>
+                </section>
+
+                <section class="approval-assignment-section" aria-labelledby="approval-assignments-title">
+                  <div class="approval-section-heading">
+                    <div>
+                      <h3 id="approval-assignments-title">Vehicle assignments</h3>
+                      <p>How the remaining fleet covers the collection work.</p>
+                    </div>
+                  </div>
+                  <div class="approval-routes" id="approval-routes"></div>
+                </section>
+
+                <div class="approval-validation" id="approval-validation"></div>
+
+                <details class="approval-audit-details">
+                  <summary>Technical details</summary>
+                  <p class="approval-detail-meta" id="approval-detail-meta">—</p>
+                </details>
+                <details class="approval-audit-details">
+                  <summary>Execution trace</summary>
+                  <div id="approval-tool-trace"></div>
+                </details>
+                <details class="approval-audit-details">
+                  <summary>Decision history</summary>
+                  <div id="approval-events"></div>
+                </details>
+
+                <section class="approval-review-controls" id="approval-review-controls" hidden aria-labelledby="approval-review-heading">
+                  <div class="approval-review-heading">
+                    <h3 id="approval-review-heading">Supervisor decision</h3>
+                    <p id="approval-review-description">Approve the proposal or reject it. Your decision is recorded in the local review history.</p>
+                  </div>
+                  <label class="approval-note-label" for="approval-decision-note">Review note (optional)
+                    <input id="approval-decision-note" type="text" maxlength="500" placeholder="Add context for this decision" />
+                  </label>
+                  <p id="approval-actions-note">Recorded locally as Local Supervisor. Individual supervisor accounts are not part of this demo.</p>
+                  <p class="approval-decision-status" id="approval-decision-status" role="status" aria-live="polite"></p>
+                  <div class="approval-action-buttons">
+                    <button class="approval-button approval-button-primary" id="approval-approve-button" type="button" disabled aria-describedby="approval-actions-note">Approve proposal</button>
+                    <button class="approval-button approval-button-secondary" id="approval-reject-button" type="button" disabled aria-describedby="approval-actions-note">Reject proposal</button>
+                  </div>
+                </section>
+              </section>
+            </article>
+          </div>
+
+          <div class="approval-integrity-note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.2 8.2-8 10-4.8-1.8-8-5-8-10V6l8-3Z"></path><path d="m8.5 12 2.2 2.2 4.8-5"></path></svg>
+            <p><strong>Decision safeguard.</strong> DAWR rechecks the draft version and source data before recording your choice. Approval records review only; it does not dispatch vehicles.</p>
+          </div>
+
+          <footer class="page-footer">
+            <span>DAWR · OPERATIONS WORKSPACE</span>
+            <span>LOCAL SYNTHETIC DRAFT REVIEW</span>
+          </footer>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
